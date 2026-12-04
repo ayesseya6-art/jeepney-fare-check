@@ -1,0 +1,291 @@
+{
+  "data_note": "SIMULATED data. Scores show the method works on a controlled dataset, not real-world jeepney performance.",
+  "n_trips": 3000,
+  "n_train": 2400,
+  "n_test": 600,
+  "label_counts": {
+    "normal": 1087,
+    "minor_overcharge": 499,
+    "severe_overcharge": 1414
+  },
+  "label_share": {
+    "normal": 0.3623,
+    "minor_overcharge": 0.1663,
+    "severe_overcharge": 0.4713
+  },
+  "class_weighting_used": false,
+  "feature_sets": {
+    "A_fare_only": {
+      "n_features": 5,
+      "cv_macro_f1_mean": 1.0,
+      "cv_macro_f1_std": 0.0,
+      "test": {
+        "accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "normal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 217
+          },
+          "minor_overcharge": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 100
+          },
+          "severe_overcharge": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 283
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "normal",
+            "minor_overcharge",
+            "severe_overcharge"
+          ],
+          "rows_true_cols_pred": [
+            [
+              217,
+              0,
+              0
+            ],
+            [
+              0,
+              100,
+              0
+            ],
+            [
+              0,
+              0,
+              283
+            ]
+          ]
+        }
+      },
+      "feature_importance": {
+        "gap": 0.6294,
+        "quoted_amount": 0.3081,
+        "est_expected_fare": 0.0376,
+        "est_distance_km": 0.0177,
+        "is_student": 0.0072
+      },
+      "timing": {
+        "train_seconds": 0.157,
+        "predict_ms_per_trip": 0.0458
+      }
+    },
+    "B_context_only": {
+      "n_features": 9,
+      "cv_macro_f1_mean": 0.5471,
+      "cv_macro_f1_std": 0.0261,
+      "test": {
+        "accuracy": 0.6233,
+        "macro_precision": 0.5026,
+        "macro_recall": 0.5226,
+        "macro_f1": 0.5054,
+        "per_class": {
+          "normal": {
+            "precision": 0.6184,
+            "recall": 0.8065,
+            "f1": 0.7,
+            "support": 217
+          },
+          "minor_overcharge": {
+            "precision": 0.15,
+            "recall": 0.09,
+            "f1": 0.1125,
+            "support": 100
+          },
+          "severe_overcharge": {
+            "precision": 0.7393,
+            "recall": 0.6714,
+            "f1": 0.7037,
+            "support": 283
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "normal",
+            "minor_overcharge",
+            "severe_overcharge"
+          ],
+          "rows_true_cols_pred": [
+            [
+              175,
+              24,
+              18
+            ],
+            [
+              42,
+              9,
+              49
+            ],
+            [
+              66,
+              27,
+              190
+            ]
+          ]
+        }
+      },
+      "feature_importance": {
+        "claimed_new_price": 0.4302,
+        "hour": 0.2525,
+        "dest_idx": 0.1036,
+        "origin_idx": 0.0997,
+        "matrix_posted": 0.0333,
+        "is_weekend": 0.0322,
+        "pay_before": 0.0171,
+        "pay_after": 0.0159,
+        "pay_during": 0.0155
+      },
+      "timing": {
+        "train_seconds": 0.172,
+        "predict_ms_per_trip": 0.0415
+      }
+    },
+    "A+B_all": {
+      "n_features": 14,
+      "cv_macro_f1_mean": 1.0,
+      "cv_macro_f1_std": 0.0,
+      "test": {
+        "accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "normal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 217
+          },
+          "minor_overcharge": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 100
+          },
+          "severe_overcharge": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 283
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "normal",
+            "minor_overcharge",
+            "severe_overcharge"
+          ],
+          "rows_true_cols_pred": [
+            [
+              217,
+              0,
+              0
+            ],
+            [
+              0,
+              100,
+              0
+            ],
+            [
+              0,
+              0,
+              283
+            ]
+          ]
+        }
+      },
+      "feature_importance": {
+        "gap": 0.4651,
+        "quoted_amount": 0.3376,
+        "claimed_new_price": 0.0902,
+        "est_expected_fare": 0.0373,
+        "est_distance_km": 0.0253,
+        "is_student": 0.0119,
+        "origin_idx": 0.0094,
+        "dest_idx": 0.0094,
+        "hour": 0.0075,
+        "matrix_posted": 0.0017,
+        "is_weekend": 0.0013,
+        "pay_before": 0.0011,
+        "pay_during": 0.0011,
+        "pay_after": 0.0011
+      },
+      "timing": {
+        "train_seconds": 0.172,
+        "predict_ms_per_trip": 0.0473
+      }
+    }
+  },
+  "rule_baseline_test": {
+    "accuracy": 0.9883,
+    "macro_precision": 0.9782,
+    "macro_recall": 0.9892,
+    "macro_f1": 0.9833,
+    "per_class": {
+      "normal": {
+        "precision": 1.0,
+        "recall": 0.9677,
+        "f1": 0.9836,
+        "support": 217
+      },
+      "minor_overcharge": {
+        "precision": 0.9346,
+        "recall": 1.0,
+        "f1": 0.9662,
+        "support": 100
+      },
+      "severe_overcharge": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 283
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "normal",
+        "minor_overcharge",
+        "severe_overcharge"
+      ],
+      "rows_true_cols_pred": [
+        [
+          210,
+          7,
+          0
+        ],
+        [
+          0,
+          100,
+          0
+        ],
+        [
+          0,
+          0,
+          283
+        ]
+      ]
+    }
+  },
+  "model_params": {
+    "class_weight": null,
+    "max_depth": null,
+    "min_samples_leaf": 2,
+    "n_estimators": 200,
+    "random_state": 42
+  },
+  "errors_test": {
+    "rf_wrong": 0,
+    "baseline_wrong": 7
+  }
+}

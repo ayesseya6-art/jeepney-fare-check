@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f33">
+  <meta name="description" content="Estimate your modern e-jeepney fare and compare it with the amount you were asked to pay.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <title>Jeepney Fare Check</title>
+</head>
+<body>
+  <a class="skip" href="#trip">Skip to fare checker</a>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon-192.png" width="42" height="42" alt="">Jeepney Fare Check</a>
+    <button class="secondary install" id="install" type="button" hidden>Install app</button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Magkano ang<br class="desktop-break"> pamasahe?</h1>
+      <p>Enter how far you’ll ride to check your modern e-jeepney fare.</p>
+    </div>
+    <div class="layout">
+      <section class="panel form-panel" id="trip" aria-labelledby="trip-title">
+        <h2 id="trip-title">Your trip</h2>
+        <form id="fare-form" novalidate>
+          <div class="switch" aria-label="How to enter your trip">
+            <button type="button" id="distance-mode" aria-pressed="true">Enter distance</button>
+            <button type="button" id="route-mode" aria-pressed="false">Try demo route</button>
+          </div>
+          <div id="distance-fields">
+            <label for="distance">Trip distance</label>
+            <div class="field-with-unit"><input id="distance" inputmode="decimal" placeholder="e.g. 8" aria-describedby="distance-hint"><span>km</span></div>
+            <small id="distance-hint">Use the road distance for your ride.</small>
+          </div>
+          <div id="route-fields" hidden>
+            <div class="route-inputs">
+              <div><label for="pickup">Sakay <span>· Pickup</span></label><select id="pickup"></select></div>
+              <div><label for="dropoff">Baba <span>· Drop-off</span></label><select id="dropoff"></select></div>
+            </div>
+            <small>Bayan–LPU-C sample stops and distances are simulated.</small>
+          </div>
+          <fieldset>
+            <legend>Passenger fare</legend>
+            <div class="options">
+              <label><input type="radio" name="rider" value="regular" checked><span>Regular</span></label>
+              <label><input type="radio" name="rider" value="discounted"><span>Discounted <small>20% off</small></span></label>
+            </div>
+            <small>For eligible students, seniors, and PWDs.</small>
+          </fieldset>
+          <div>
+            <label for="quote">Amount asked <span class="optional">Optional</span></label>
+            <div class="field-with-unit prefix"><span>₱</span><input id="quote" inputmode="decimal" placeholder="e.g. 25" aria-describedby="quote-hint"></div>
+            <small id="quote-hint">Enter the driver’s price to compare it with the estimate.</small>
+          </div>
+          <p class="error" id="error" role="alert" hidden></p>
+          <button class="primary" type="submit">Check fare <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+      <aside class="side" aria-label="Fare estimate and guide">
+        <section class="receipt" aria-labelledby="result-heading">
+          <div class="receipt-top"><span class="signal" aria-hidden="true"></span><h2 id="result-heading">Fare estimate</h2></div>
+          <div id="receipt-body" aria-live="polite">
+            <div id="empty-result">
+              <p>Check your fare to see the estimated price per passenger.</p>
+              <div class="starting"><strong>₱17.00</strong><span>Regular minimum fare<br>for the first 4 km</span></div>
+            </div>
+            <div id="result" hidden>
+              <strong class="amount" id="amount"></strong>
+              <p class="trip-summary" id="trip-summary"></p>
+              <p id="comparison" hidden></p>
+              <details class="breakdown"><summary>How this fare was estimated</summary><p id="calculation"></p></details>
+            </div>
+          </div>
+        </section>
+        <section class="guide" aria-labelledby="guide-title">
+          <img class="art" id="jeep-art" alt="" width="720" height="360" hidden>
+          <div class="guide-body">
+            <h2 id="guide-title">Check the posted fare</h2>
+            <p>Use the fare matrix inside your e-jeepney to confirm the fare for your route.</p>
+            <a href="https://drive.google.com/file/d/1xBNN-_KPeCwPeeYd4cAx1UtB2wMbA9NO/view" target="_blank" rel="noopener">LTFRB general fare guide <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <footer><span>Air-conditioned modern and electric jeepneys</span><span>Guide effective September 28, 2026</span></footer>
+  </main>
+</body>
+</html>
+
