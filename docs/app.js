@@ -16,21 +16,22 @@ const bayanStops = [
 
 // The landmark table uses tenths of a kilometer along the Lancaster–Monterey
 // corridor. Petron has a separate distance from Lancaster. Fares are in centavos.
-const lancaster = { name: "Lancaster", tenths: 0 };
-const monterey = { name: "Monterey", tenths: 96, fare: 2000, fareToLancaster: 2000 };
+const lancaster = { name: "Lancaster", tenths: 0, fareFromMonterey: 2000 };
+const monterey = { name: "Monterey", tenths: 96, fare: 2000 };
 const petron = { name: "Petron", tenthsFromLancaster: 86, fare: 2000 };
 const generalTriasStops = [
   lancaster,
-  { name: "Pascam / Kanal Road", tenths: 17, fare: 1300 },
-  { name: "Santiago", tenths: 32, fare: 1300 },
-  { name: "Bella Vista", tenths: 43, fare: 1500 },
-  { name: "Vista Mall Gen Tri", tenths: 57, fare: 1500 },
-  { name: "Tierra / Sunnybrooke", tenths: 68, fare: 1500 },
-  { name: "Country Meadow", tenths: 80, fare: 1800 },
-  { name: "Pabahay", tenths: 85, fare: 1800 },
+  { name: "Pascam / Kanal Road", tenths: 17, fare: 1300, fareFromMonterey: 1800 },
+  { name: "Santiago", tenths: 32, fare: 1300, fareFromMonterey: 1800 },
+  { name: "Bella Vista", tenths: 43, fare: 1500, fareFromMonterey: 1500 },
+  { name: "Vista Mall Gen Tri", tenths: 57, fare: 1500, fareFromMonterey: 1500 },
+  { name: "Tierra / Sunnybrooke", tenths: 68, fare: 1500, fareFromMonterey: 1500 },
+  { name: "Country Meadow", tenths: 80, fare: 1800, fareFromMonterey: 1300 },
+  { name: "Pabahay", tenths: 85, fare: 1800, fareFromMonterey: 1000 },
   monterey,
   petron
 ];
+const montereyDropoffs = generalTriasStops.filter((stop) => stop !== monterey && stop !== petron).reverse();
 
 const form = byId("fare-form");
 const distance = byId("distance");
@@ -41,19 +42,26 @@ const quote = byId("quote");
 const comparison = byId("comparison");
 let demoMode = false;
 
-function fillStops(select, stops, include = () => true) {
+function fillStops(select, stops, options = stops) {
   select.replaceChildren();
-  for (const [index, stop] of stops.entries()) {
-    if (include(stop)) select.add(new Option(stop.name, index));
+  for (const stop of options) {
+    select.add(new Option(stop.name, stops.indexOf(stop)));
   }
 }
 
 function setDropoffs() {
   if (route.value === "general-trias") {
     const from = generalTriasStops[Number(pickup.value)];
-    fillStops(dropoff, generalTriasStops, (to) => to !== from &&
-      (from === lancaster || from === monterey || to === monterey));
-    if (from === lancaster) dropoff.selectedIndex = dropoff.options.length - 1;
+    if (from === lancaster) {
+      fillStops(dropoff, generalTriasStops, generalTriasStops.slice(1));
+      dropoff.selectedIndex = dropoff.options.length - 1;
+      return;
+    }
+    if (from === monterey) {
+      fillStops(dropoff, generalTriasStops, [...montereyDropoffs, petron]);
+      return;
+    }
+    fillStops(dropoff, generalTriasStops, [monterey]);
     return;
   }
   fillStops(dropoff, bayanStops);
@@ -171,7 +179,7 @@ function showGeneralTriasTrip(from, to, asked) {
     fare = to.fare;
   } else if (from !== petron && to !== petron) {
     distanceTenths = Math.abs(from.tenths - to.tenths);
-    if (to === lancaster) fare = from.fareToLancaster;
+    if (from === monterey) fare = to.fareFromMonterey;
   }
 
   const distanceLabel = distanceTenths === null
