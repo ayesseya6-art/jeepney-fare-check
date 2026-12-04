@@ -1,5 +1,5 @@
-const CACHE = "jeepney-fare-v4";
-const FILES = ["./", "index.html", "app.js?v=4", "styles.css", "manifest.webmanifest",
+const CACHE = "jeepney-fare-v5";
+const FILES = ["./", "index.html", "app.js?v=5", "styles.css", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "jeepney.webp"];
 
 self.addEventListener("install", (event) => {

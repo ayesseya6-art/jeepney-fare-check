@@ -61,7 +61,8 @@ function setDropoffs() {
       fillStops(dropoff, generalTriasStops, [...montereyDropoffs, petron]);
       return;
     }
-    fillStops(dropoff, generalTriasStops, [monterey]);
+    const options = from === petron ? [monterey] : generalTriasStops.filter((stop) => stop !== from);
+    fillStops(dropoff, generalTriasStops, options);
     return;
   }
   fillStops(dropoff, bayanStops);
@@ -73,7 +74,7 @@ function setRoute() {
   fillStops(pickup, generalTrias ? generalTriasStops : bayanStops);
   setDropoffs();
   byId("route-hint").textContent = generalTrias
-    ? "Choose a trip from Lancaster or a trip to or from Monterey. Some fares are unavailable."
+    ? "Choose your pickup and drop-off. Some trips have incomplete fare or distance data."
     : "Bayan–LPU-C sample stops and distances are simulated.";
   updateFareMode();
 }
