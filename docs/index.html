@@ -9,7 +9,7 @@
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
   <title>Jeepney Fare Check</title>
 </head>
 <body>
@@ -37,13 +37,18 @@
             <small id="distance-hint">Use the road distance for your ride.</small>
           </div>
           <div id="route-fields" hidden>
+            <label for="demo-route">Demo route</label>
+            <select id="demo-route">
+              <option value="bayan">Bayan–LPU-C</option>
+              <option value="general-trias">General Trias · Lancaster–Petron</option>
+            </select>
             <div class="route-inputs">
               <div><label for="pickup">Sakay <span>· Pickup</span></label><select id="pickup"></select></div>
               <div><label for="dropoff">Baba <span>· Drop-off</span></label><select id="dropoff"></select></div>
             </div>
-            <small>Bayan–LPU-C sample stops and distances are simulated.</small>
+            <small id="route-hint">Bayan–LPU-C sample stops and distances are simulated.</small>
           </div>
-          <fieldset>
+          <fieldset id="passenger-fare">
             <legend>Passenger fare</legend>
             <div class="options">
               <label><input type="radio" name="rider" value="regular" checked><span>Regular</span></label>
@@ -65,14 +70,14 @@
           <div class="receipt-top"><span class="signal" aria-hidden="true"></span><h2 id="result-heading">Fare estimate</h2></div>
           <div id="receipt-body" aria-live="polite">
             <div id="empty-result">
-              <p>Check your fare to see the estimated price per passenger.</p>
-              <div class="starting"><strong>₱17.00</strong><span>Regular minimum fare<br>for the first 4 km</span></div>
+              <p id="result-hint">Check your fare to see the estimated price per passenger.</p>
+              <div class="starting" id="minimum-fare"><strong>₱17.00</strong><span>Regular minimum fare<br>for the first 4 km</span></div>
             </div>
             <div id="result" hidden>
               <strong class="amount" id="amount"></strong>
               <p class="trip-summary" id="trip-summary"></p>
               <p id="comparison" hidden></p>
-              <details class="breakdown"><summary>How this fare was estimated</summary><p id="calculation"></p></details>
+              <details class="breakdown"><summary id="calculation-label">How this fare was estimated</summary><p id="calculation"></p></details>
             </div>
           </div>
         </section>

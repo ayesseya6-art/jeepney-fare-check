@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 const currency = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" });
 const money = (centavos) => currency.format(centavos / 100);
 const kilometers = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 2 });
-const stops = [
+const bayanStops = [
   { name: "Bayan terminal", tenths: 0 },
   { name: "Sample stop 2", tenths: 14 },
   { name: "Sample stop 3", tenths: 29 },
@@ -14,19 +14,76 @@ const stops = [
   { name: "LPU-C gate", tenths: 80 }
 ];
 
+// Distances are tenths of a kilometer from Lancaster. Petron uses its
+// separately supplied distance. Fares are stored in centavos.
+const generalTriasStops = [
+  { name: "Lancaster", tenths: 0 },
+  { name: "Pascam / Kanal Road", tenths: 17, fare: 1300 },
+  { name: "Santiago", tenths: 32, fare: 1300 },
+  { name: "Bella Vista", tenths: 43, fare: 1500 },
+  { name: "Vista Mall Gen Tri", tenths: 57, fare: 1500 },
+  { name: "Tierra / Sunnybrooke", tenths: 68, fare: 1500 },
+  { name: "Country Meadow", tenths: 80, fare: 1800 },
+  { name: "Pabahay", tenths: 85, fare: 1800 },
+  { name: "Monterey", tenths: 96, fare: 2000, fareToLancaster: 2000 },
+  { name: "Petron", tenths: 86, fare: 2000 }
+];
+
 const form = byId("fare-form");
 const distance = byId("distance");
+const route = byId("demo-route");
 const pickup = byId("pickup");
 const dropoff = byId("dropoff");
 const quote = byId("quote");
 const comparison = byId("comparison");
 let demoMode = false;
 
-for (const [index, stop] of stops.entries()) {
-  pickup.add(new Option(stop.name, index));
-  dropoff.add(new Option(stop.name, index));
+function fillStops(select, stops, include) {
+  select.replaceChildren();
+  for (const [index, stop] of stops.entries()) {
+    if (include(index, stop)) select.add(new Option(stop.name, index));
+  }
 }
-dropoff.selectedIndex = stops.length - 1;
+
+function setDropoffs() {
+  if (route.value === "general-trias") {
+    const fromLancaster = pickup.value === "0";
+    fillStops(dropoff, generalTriasStops, (index) => fromLancaster ? index > 0 : index === 0);
+  } else {
+    fillStops(dropoff, bayanStops, () => true);
+  }
+  dropoff.selectedIndex = dropoff.options.length - 1;
+}
+
+function setRoute() {
+  const generalTrias = route.value === "general-trias";
+  if (generalTrias) {
+    fillStops(pickup, generalTriasStops, (index, stop) => index === 0 || stop.fareToLancaster !== undefined);
+  } else {
+    fillStops(pickup, bayanStops, () => true);
+  }
+  setDropoffs();
+  byId("route-hint").textContent = generalTrias
+    ? "Fares and distances are from the General Trias demo table."
+    : "Bayan–LPU-C sample stops and distances are simulated.";
+  updateFareMode();
+}
+
+function updateFareMode() {
+  const listedFare = demoMode && route.value === "general-trias";
+  byId("passenger-fare").hidden = listedFare;
+  byId("minimum-fare").hidden = listedFare;
+  byId("result-heading").textContent = listedFare ? "Listed fare" : "Fare estimate";
+  byId("result-hint").textContent = listedFare
+    ? "Check the fare listed for your chosen stops."
+    : "Check your fare to see the estimated price per passenger.";
+  byId("quote-hint").textContent = listedFare
+    ? "Enter the driver’s price to compare it with the listed fare."
+    : "Enter the driver’s price to compare it with the estimate.";
+  byId("calculation-label").textContent = listedFare
+    ? "Fare source"
+    : "How this fare was estimated";
+}
 
 function clearError() {
   byId("error").hidden = true;
@@ -52,6 +109,7 @@ function setMode(useDemo) {
   byId("route-mode").setAttribute("aria-pressed", String(useDemo));
   byId("distance-fields").hidden = useDemo;
   byId("route-fields").hidden = !useDemo;
+  updateFareMode();
   clearError();
   resetResult();
 }
@@ -71,26 +129,48 @@ function estimateFare(distanceKm, discounted) {
   return { extraKilometers, centavos };
 }
 
-function showComparison(asked, estimate) {
+function showComparison(asked, fare, listedFare) {
   comparison.hidden = asked === null;
   comparison.className = "";
   if (asked === null) return;
-  const gap = asked - estimate;
+  const reference = listedFare ? "the listed fare" : "the estimate";
+  const gap = asked - fare;
   if (gap === 0) {
-    comparison.textContent = "Amount asked matches the estimate.";
+    comparison.textContent = "Amount asked matches " + reference + ".";
     return;
   }
   const direction = gap > 0 ? "above" : "below";
   comparison.className = direction;
   comparison.textContent = "Amount asked: " + money(asked) + " · " +
-    money(Math.abs(gap)) + " " + direction + " the estimate.";
+    money(Math.abs(gap)) + " " + direction + " " + reference + ".";
 }
+
+function showResult(centavos, summary, calculation, asked, listedFare = false) {
+  byId("amount").textContent = money(centavos);
+  byId("trip-summary").textContent = summary;
+  byId("calculation").textContent = calculation;
+  showComparison(asked, centavos, listedFare);
+  byId("empty-result").hidden = true;
+  byId("result").hidden = false;
+
+  if (matchMedia("(max-width: 700px)").matches) {
+    byId("result-heading").scrollIntoView({ block: "center" });
+  }
+}
+
+setRoute();
+route.addEventListener("change", setRoute);
+pickup.addEventListener("change", () => {
+  if (route.value === "general-trias") setDropoffs();
+});
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   clearError();
-  const from = stops[pickup.selectedIndex];
-  const to = stops[dropoff.selectedIndex];
+  const generalTrias = demoMode && route.value === "general-trias";
+  const stops = generalTrias ? generalTriasStops : bayanStops;
+  const from = stops[Number(pickup.value)];
+  const to = stops[Number(dropoff.value)];
   if (demoMode && from === to) {
     showError(dropoff, "Choose a drop-off different from your pickup.");
     return;
@@ -106,26 +186,24 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
+  const kmLabel = kilometers.format(km) + " km";
+  const trip = (demoMode ? from.name + " → " + to.name + " · " : "") + kmLabel;
+  if (generalTrias) {
+    showResult(from.fareToLancaster ?? to.fare, trip,
+      "This fare is listed for the trip in the General Trias demo data.", asked, true);
+    return;
+  }
+
   const discounted = new FormData(form).get("rider") === "discounted";
   const fare = estimateFare(km, discounted);
-  const kmLabel = kilometers.format(km) + " km";
-  byId("amount").textContent = money(fare.centavos);
-  byId("trip-summary").textContent = (demoMode ? from.name + " → " + to.name + " · " : "") +
-    kmLabel + " · " + (discounted ? "Discounted fare" : "Regular fare");
-
   const distanceRule = fare.extraKilometers
     ? "₱17.00 for the first 4 km plus ₱2.40 × " + fare.extraKilometers + " additional km."
     : "₱17.00 for the first 4 km.";
-  byId("calculation").textContent = distanceRule +
+  const calculation = distanceRule +
     (discounted ? " A 20% discount applies." : "") +
     " This estimate uses the nearest whole-kilometer guide row, then rounds the fare to the nearest ₱0.25.";
-  showComparison(asked, fare.centavos);
-  byId("empty-result").hidden = true;
-  byId("result").hidden = false;
-
-  if (matchMedia("(max-width: 700px)").matches) {
-    byId("result-heading").scrollIntoView({ block: "center" });
-  }
+  showResult(fare.centavos, trip + " · " + (discounted ? "Discounted fare" : "Regular fare"),
+    calculation, asked);
 });
 
 for (const eventName of ["input", "change"]) {
