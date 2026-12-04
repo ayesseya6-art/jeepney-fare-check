@@ -9,7 +9,7 @@
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
   <title>Jeepney Fare Check</title>
 </head>
 <body>
@@ -76,6 +76,7 @@
             <div id="result" hidden>
               <strong class="amount" id="amount"></strong>
               <p class="trip-summary" id="trip-summary"></p>
+              <p id="fare-unavailable" hidden>Fare not listed for these stops.</p>
               <p id="comparison" hidden></p>
               <details class="breakdown"><summary id="calculation-label">How this fare was estimated</summary><p id="calculation"></p></details>
             </div>
